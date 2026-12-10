@@ -16,4 +16,29 @@ export class SearchIndexService extends SearchIndexServiceBase {
   override async delete(searchIndexApiNameOrId: string, options?: RequestOptions): Promise<void> {
     return super.delete(searchIndexApiNameOrId, options);
   }
+
+  /**
+   * Convenience wrapper over `getConfig()` that decodes HTML entities before
+   * parsing JSON.
+   *
+   * Live-org quirk (verified on API v68.0): `GET /ssot/search-index/config`
+   * returns `{ config: "{&quot;version&quot;:&quot;1.0&quot;,...}" }` — the
+   * JSON payload inside `config` is HTML-entity-encoded, so a direct
+   * `JSON.parse(res.config)` throws `SyntaxError`. `getConfig()` preserves the
+   * raw wire response; call `getParsedConfig()` for the decoded object.
+   */
+  async getParsedConfig(options?: RequestOptions): Promise<Record<string, unknown>> {
+    const raw = await this.getConfig(options);
+    const encoded = (raw as { config?: unknown }).config;
+    if (typeof encoded !== "string") {
+      return (encoded && typeof encoded === "object" ? encoded : raw) as Record<string, unknown>;
+    }
+    const decoded = encoded
+      .replace(/&quot;/g, "\"")
+      .replace(/&#39;/g, "'")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&amp;/g, "&");
+    return JSON.parse(decoded) as Record<string, unknown>;
+  }
 }

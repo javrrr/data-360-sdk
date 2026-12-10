@@ -3,7 +3,7 @@ import type { RequestOptions } from "../core/types.js";
 import type { CdpQueryDataOutputRepresentation } from "../schemas.js";
 
 export class UniversalIdLookupService extends UniversalIdLookupServiceBase {
-  /** Alias for get with friendlier parameter order. */
+  /** Alias for get with matching URL parameter order. */
   async lookup(
     entityName: string,
     dataSourceId: string,
@@ -11,6 +11,6 @@ export class UniversalIdLookupService extends UniversalIdLookupServiceBase {
     sourceRecordId: string,
     options?: RequestOptions,
   ): Promise<CdpQueryDataOutputRepresentation> {
-    return this.get(sourceRecordId, dataSourceId, dataSourceObjectId, entityName, options);
+    return this.get(entityName, dataSourceId, dataSourceObjectId, sourceRecordId, options);
   }
 }

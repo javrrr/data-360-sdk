@@ -51,6 +51,23 @@ export class DataModelObjectsService extends DataModelObjectsServiceBase {
       throw e;
     }
   }
+
+  /**
+   * PATCH /ssot/data-model-objects/{dataModelObjectName} — Update data model object.
+   *
+   * Async snapshot quirk (verified live on API v68.0): HTTP 200 returns the
+   * **pre-patch** DMO snapshot (previous label and without newly added fields)
+   * while persistence completes asynchronously a few seconds later. Callers
+   * verifying that a label or field mutation persisted should re-read via
+   * `get(dataModelObjectName)` rather than inspecting the PATCH response body.
+   */
+  override async patch(
+    dataModelObjectName: string,
+    body: Parameters<DataModelObjectsServiceBase["patch"]>[1],
+    options?: RequestOptions,
+  ) {
+    return super.patch(dataModelObjectName, body, options);
+  }
 }
 
 function isNoMappingsError(err: NotFoundError): boolean {
