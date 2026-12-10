@@ -86,7 +86,7 @@ export class ConnectionsServiceBase extends BaseResource {
   }
 
   /** POST /ssot/connections/{connectionId}/actions/{command} — Run existing connection action */
-  async postActions(command: string, connectionId: string, body: ConnectionCommandExistingActionInputRepresentation, options?: RequestOptions): Promise<ConnectionCommandActionRepresentation> {
+  async postActions(connectionId: string, command: string, body: ConnectionCommandExistingActionInputRepresentation, options?: RequestOptions): Promise<ConnectionCommandActionRepresentation> {
     return this.httpClient.post(`${this.basePath}/${encodeURIComponent(connectionId)}/actions/${encodeURIComponent(command)}`, body, options);
   }
 

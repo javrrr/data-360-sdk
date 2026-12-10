@@ -291,16 +291,25 @@ function parseOperation(
   const declaredPathParams = allParams.filter((p) => p.in === "path");
   const allQueryParams = allParams.filter((p) => p.in === "query");
 
-  // Ensure all path params from the URL template are included, even if
-  // the spec doesn't declare them at this path level (common with nested paths)
+  // Ensure all path params from the URL template are included in left-to-right
+  // URL order, even if the spec omits parent path params at a nested level.
+  // Previously concatenating [...declaredPathParams, ...missing] inverted
+  // (child, parent) parameter order on 13 nested endpoints.
   const urlParamNames = [...specPath.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
-  const declaredNames = new Set(declaredPathParams.map((p) => p.name));
-  const pathParams = [
-    ...declaredPathParams,
-    ...urlParamNames
-      .filter((name) => !declaredNames.has(name))
-      .map((name): SpecParam => ({ name, in: "path", required: true, schema: { type: "string" } })),
-  ];
+  const declaredByName = new Map(declaredPathParams.map((p) => [p.name, p]));
+  const pathParams: SpecParam[] = urlParamNames.map(
+    (name) =>
+      declaredByName.get(name) ?? {
+        name,
+        in: "path",
+        required: true,
+        schema: { type: "string" },
+      },
+  );
+  const urlNameSet = new Set(urlParamNames);
+  for (const p of declaredPathParams) {
+    if (!urlNameSet.has(p.name)) pathParams.push(p);
+  }
   const queryParams = allQueryParams.filter((p) => !PAGINATION_PARAMS.has(p.name));
   const paginationQueryParams = allQueryParams.filter((p) => PAGINATION_PARAMS.has(p.name));
 

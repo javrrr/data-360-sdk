@@ -67,17 +67,17 @@ export class ProfileServiceBase extends BaseResource {
   }
 
   /** GET /ssot/profile/{dataModelName}/{id} — Get profile data model object with search key */
-  async getByGet(id: string, dataModelName: string, params?: ProfileGetByGetParams, options?: RequestOptions): Promise<CdpQueryOutputRepresentation> {
+  async getByGet(dataModelName: string, id: string, params?: ProfileGetByGetParams, options?: RequestOptions): Promise<CdpQueryOutputRepresentation> {
     return this.httpClient.get(`${this.basePath}/${encodeURIComponent(dataModelName)}/${encodeURIComponent(id)}`, { ...options, query: params });
   }
 
   /** GET /ssot/profile/{dataModelName}/{id}/{childDataModelName} — Get profile data model object and child object with search key */
-  async getGet(childDataModelName: string, dataModelName: string, id: string, params?: ProfileGetGetParams, options?: RequestOptions): Promise<CdpQueryOutputRepresentation> {
+  async getGet(dataModelName: string, id: string, childDataModelName: string, params?: ProfileGetGetParams, options?: RequestOptions): Promise<CdpQueryOutputRepresentation> {
     return this.httpClient.get(`${this.basePath}/${encodeURIComponent(dataModelName)}/${encodeURIComponent(id)}/${encodeURIComponent(childDataModelName)}`, { ...options, query: params });
   }
 
   /** GET /ssot/profile/{dataModelName}/{id}/calculated-insights/{ciName} — Get profile data model object and calculated insight with search key */
-  async getCalculatedInsights(ciName: string, dataModelName: string, id: string, params?: ProfileGetCalculatedInsightsParams, options?: RequestOptions): Promise<CdpQueryOutputRepresentation> {
+  async getCalculatedInsights(dataModelName: string, id: string, ciName: string, params?: ProfileGetCalculatedInsightsParams, options?: RequestOptions): Promise<CdpQueryOutputRepresentation> {
     return this.httpClient.get(`${this.basePath}/${encodeURIComponent(dataModelName)}/${encodeURIComponent(id)}/calculated-insights/${encodeURIComponent(ciName)}`, { ...options, query: params });
   }
 
