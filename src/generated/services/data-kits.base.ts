@@ -90,12 +90,12 @@ export class DataKitsServiceBase extends BaseResource {
   }
 
   /** GET /ssot/data-kits/{dataKitName}/components/{componentName}/dependencies — Get data kit component dependency */
-  async listDependencies(componentName: string, dataKitName: string, params: DataKitsListDependenciesParams, options?: RequestOptions): Promise<DataKitComponentDependencyCollectionRepresentation> {
+  async listDependencies(dataKitName: string, componentName: string, params: DataKitsListDependenciesParams, options?: RequestOptions): Promise<DataKitComponentDependencyCollectionRepresentation> {
     return this.httpClient.get(`${this.basePath}/${encodeURIComponent(dataKitName)}/components/${encodeURIComponent(componentName)}/dependencies`, { ...options, query: params });
   }
 
   /** GET /ssot/data-kits/{dataKitName}/components/{componentName}/deployment-status — Get data kit component status */
-  async getDeploymentStatus(componentName: string, dataKitName: string, options?: RequestOptions): Promise<DataKitComponentDeploymentStatusRepresentation> {
+  async getDeploymentStatus(dataKitName: string, componentName: string, options?: RequestOptions): Promise<DataKitComponentDeploymentStatusRepresentation> {
     return this.httpClient.get(`${this.basePath}/${encodeURIComponent(dataKitName)}/components/${encodeURIComponent(componentName)}/deployment-status`, options);
   }
 

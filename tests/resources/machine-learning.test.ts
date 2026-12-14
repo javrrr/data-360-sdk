@@ -164,4 +164,28 @@ describe("MachineLearningService", () => {
 
     expect(httpClient.get).toHaveBeenCalled();
   });
+
+  it("retriever configuration methods interpolate (retrieverIdOrName, retrieverConfigurationIdOrName) in URL order", async () => {
+    const httpClient = createMockHttpClient();
+    const service = new MachineLearningService(httpClient);
+
+    await service.getRetrieversConfigurations("ret-1", "cfg-1");
+    expect(httpClient.get).toHaveBeenLastCalledWith(
+      "/ssot/machine-learning/retrievers/ret-1/configurations/cfg-1",
+      undefined,
+    );
+
+    await service.patchRetrieversConfigurations("ret-1", "cfg-1", { isActive: true } as any);
+    expect(httpClient.patch).toHaveBeenLastCalledWith(
+      "/ssot/machine-learning/retrievers/ret-1/configurations/cfg-1",
+      { isActive: true },
+      undefined,
+    );
+
+    await service.deleteRetrieversConfigurations("ret-1", "cfg-1");
+    expect(httpClient.delete).toHaveBeenLastCalledWith(
+      "/ssot/machine-learning/retrievers/ret-1/configurations/cfg-1",
+      undefined,
+    );
+  });
 });

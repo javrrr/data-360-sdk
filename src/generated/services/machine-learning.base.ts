@@ -316,17 +316,17 @@ export class MachineLearningServiceBase extends BaseResource {
   }
 
   /** DELETE /ssot/machine-learning/retrievers/{retrieverIdOrName}/configurations/{retrieverConfigurationIdOrName} — Delete retriever configuration */
-  async deleteRetrieversConfigurations(retrieverConfigurationIdOrName: string, retrieverIdOrName: string, options?: RequestOptions): Promise<void> {
+  async deleteRetrieversConfigurations(retrieverIdOrName: string, retrieverConfigurationIdOrName: string, options?: RequestOptions): Promise<void> {
     return this.httpClient.delete(`${this.basePath}/retrievers/${encodeURIComponent(retrieverIdOrName)}/configurations/${encodeURIComponent(retrieverConfigurationIdOrName)}`, options);
   }
 
   /** GET /ssot/machine-learning/retrievers/{retrieverIdOrName}/configurations/{retrieverConfigurationIdOrName} — Get retriever configuration */
-  async getRetrieversConfigurations(retrieverConfigurationIdOrName: string, retrieverIdOrName: string, options?: RequestOptions): Promise<MlRetrieverConfigurationDetailRepresentation> {
+  async getRetrieversConfigurations(retrieverIdOrName: string, retrieverConfigurationIdOrName: string, options?: RequestOptions): Promise<MlRetrieverConfigurationDetailRepresentation> {
     return this.httpClient.get(`${this.basePath}/retrievers/${encodeURIComponent(retrieverIdOrName)}/configurations/${encodeURIComponent(retrieverConfigurationIdOrName)}`, options);
   }
 
   /** PATCH /ssot/machine-learning/retrievers/{retrieverIdOrName}/configurations/{retrieverConfigurationIdOrName} — Update retriever configuration */
-  async patchRetrieversConfigurations(retrieverConfigurationIdOrName: string, retrieverIdOrName: string, body: MlRetrieverConfigurationUpdateInputRepresentation, options?: RequestOptions): Promise<MlRetrieverConfigurationDetailRepresentation> {
+  async patchRetrieversConfigurations(retrieverIdOrName: string, retrieverConfigurationIdOrName: string, body: MlRetrieverConfigurationUpdateInputRepresentation, options?: RequestOptions): Promise<MlRetrieverConfigurationDetailRepresentation> {
     return this.httpClient.patch(`${this.basePath}/retrievers/${encodeURIComponent(retrieverIdOrName)}/configurations/${encodeURIComponent(retrieverConfigurationIdOrName)}`, body, options);
   }
 

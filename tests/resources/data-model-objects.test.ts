@@ -71,9 +71,18 @@ describe("DataModelObjectsService", () => {
     const httpClient = createMockHttpClient();
     const service = new DataModelObjectsService(httpClient);
 
-    await service.patchMappingsFieldMappings("test-fieldSourceTargetMapDeveloperName", "test-objectSourceTargetMapDeveloperName", { test: true } as any);
+    await service.patchMappingsFieldMappings(
+      "test-objectSourceTargetMapDeveloperName",
+      "test-fieldSourceTargetMapDeveloperName",
+      { test: true } as any,
+      { dataspace: "default" },
+    );
 
-    expect(httpClient.patch).toHaveBeenCalled();
+    expect(httpClient.patch).toHaveBeenCalledWith(
+      "/ssot/data-model-object-mappings/test-objectSourceTargetMapDeveloperName/field-mappings/test-fieldSourceTargetMapDeveloperName",
+      { test: true },
+      { query: { dataspace: "default" } },
+    );
   });
 
   it("deleteRelationships()", async () => {

@@ -281,7 +281,7 @@ interface ParsedOperation {
   responseCode: string;
 }
 
-function parseOperation(
+export function parseOperation(
   method: HttpMethod,
   specPath: string,
   op: SpecOperation,
@@ -291,16 +291,28 @@ function parseOperation(
   const declaredPathParams = allParams.filter((p) => p.in === "path");
   const allQueryParams = allParams.filter((p) => p.in === "query");
 
-  // Ensure all path params from the URL template are included, even if
-  // the spec doesn't declare them at this path level (common with nested paths)
+  // Ensure all path params from the URL template are included in left-to-right
+  // URL order, even if the spec omits parent path params at a nested level.
+  // Building the map in [...pathLevelParams, ...op.parameters] order ensures
+  // operation-level declarations override path-level ones for the same name.
   const urlParamNames = [...specPath.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
-  const declaredNames = new Set(declaredPathParams.map((p) => p.name));
-  const pathParams = [
-    ...declaredPathParams,
-    ...urlParamNames
-      .filter((name) => !declaredNames.has(name))
-      .map((name): SpecParam => ({ name, in: "path", required: true, schema: { type: "string" } })),
-  ];
+  const declaredByName = new Map<string, SpecParam>();
+  for (const p of declaredPathParams) {
+    declaredByName.set(p.name, p);
+  }
+  const pathParams: SpecParam[] = urlParamNames.map(
+    (name) =>
+      declaredByName.get(name) ?? {
+        name,
+        in: "path",
+        required: true,
+        schema: { type: "string" },
+      },
+  );
+  const urlNameSet = new Set(urlParamNames);
+  for (const [name, p] of declaredByName) {
+    if (!urlNameSet.has(name)) pathParams.push(p);
+  }
   const queryParams = allQueryParams.filter((p) => !PAGINATION_PARAMS.has(p.name));
   const paginationQueryParams = allQueryParams.filter((p) => PAGINATION_PARAMS.has(p.name));
 
@@ -1197,7 +1209,13 @@ async function main() {
   );
 }
 
-main().catch((err) => {
-  console.error("Service generation failed:", err);
-  process.exit(1);
-});
+const isEntryPoint =
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isEntryPoint) {
+  main().catch((err) => {
+    console.error("Service generation failed:", err);
+    process.exit(1);
+  });
+}

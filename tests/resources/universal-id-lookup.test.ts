@@ -9,12 +9,20 @@ function createMockHttpClient() {
 }
 
 describe("UniversalIdLookupService", () => {
-  it("lookup()", async () => {
+  it("lookup() and get() interpolate path params in URL left-to-right order", async () => {
     const httpClient = createMockHttpClient();
     const service = new UniversalIdLookupService(httpClient);
 
     await service.lookup("test-entityName", "test-dataSourceId", "test-dataSourceObjectId", "test-sourceRecordId");
+    expect(httpClient.get).toHaveBeenCalledWith(
+      "/ssot/universalIdLookup/test-entityName/test-dataSourceId/test-dataSourceObjectId/test-sourceRecordId",
+      undefined,
+    );
 
-    expect(httpClient.get).toHaveBeenCalled();
+    await service.get("test-entityName", "test-dataSourceId", "test-dataSourceObjectId", "test-sourceRecordId");
+    expect(httpClient.get).toHaveBeenLastCalledWith(
+      "/ssot/universalIdLookup/test-entityName/test-dataSourceId/test-dataSourceObjectId/test-sourceRecordId",
+      undefined,
+    );
   });
 });

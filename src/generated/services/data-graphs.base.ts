@@ -78,7 +78,7 @@ export class DataGraphsServiceBase extends BaseResource {
   }
 
   /** GET /ssot/data-graphs/data/{dataGraphEntityName}/{id} — Get data graph data by ID */
-  async getDataByGet(id: string, dataGraphEntityName: string, params?: DataGraphsGetDataByGetParams, options?: RequestOptions): Promise<CdpQueryOutputRepresentation> {
+  async getDataByGet(dataGraphEntityName: string, id: string, params?: DataGraphsGetDataByGetParams, options?: RequestOptions): Promise<CdpQueryOutputRepresentation> {
     return this.httpClient.get(`${this.basePath}/data/${encodeURIComponent(dataGraphEntityName)}/${encodeURIComponent(id)}`, { ...options, query: params });
   }
 

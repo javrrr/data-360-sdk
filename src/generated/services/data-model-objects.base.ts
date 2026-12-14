@@ -114,7 +114,7 @@ export class DataModelObjectsServiceBase extends BaseResource {
   }
 
   /** PATCH /ssot/data-model-object-mappings/{objectSourceTargetMapDeveloperName}/field-mappings/{fieldSourceTargetMapDeveloperName} — Delete data model object field mapping */
-  async patchMappingsFieldMappings(fieldSourceTargetMapDeveloperName: string, objectSourceTargetMapDeveloperName: string, body: CdpObjectSourceTargetMapInputRepresentation, params?: DataModelObjectsPatchMappingsFieldMappingsParams, options?: RequestOptions): Promise<CdpObjectSourceTargetMapRepresentation> {
+  async patchMappingsFieldMappings(objectSourceTargetMapDeveloperName: string, fieldSourceTargetMapDeveloperName: string, body: CdpObjectSourceTargetMapInputRepresentation, params?: DataModelObjectsPatchMappingsFieldMappingsParams, options?: RequestOptions): Promise<CdpObjectSourceTargetMapRepresentation> {
     return this.httpClient.patch(`/ssot/data-model-object-mappings/${encodeURIComponent(objectSourceTargetMapDeveloperName)}/field-mappings/${encodeURIComponent(fieldSourceTargetMapDeveloperName)}`, body, { ...options, query: params });
   }
 

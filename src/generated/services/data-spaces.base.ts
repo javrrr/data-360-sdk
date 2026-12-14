@@ -78,7 +78,7 @@ export class DataSpacesServiceBase extends BaseResource {
   }
 
   /** GET /ssot/data-spaces/{idOrName}/members/{dataSpaceMemberObjectName} — Get data space member */
-  async getMembers(dataSpaceMemberObjectName: string, idOrName: string, options?: RequestOptions): Promise<DataSpaceMemberRepresentation> {
+  async getMembers(idOrName: string, dataSpaceMemberObjectName: string, options?: RequestOptions): Promise<DataSpaceMemberRepresentation> {
     return this.httpClient.get(`${this.basePath}/${encodeURIComponent(idOrName)}/members/${encodeURIComponent(dataSpaceMemberObjectName)}`, options);
   }
 
