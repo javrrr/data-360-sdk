@@ -351,6 +351,10 @@ When the API spec changes:
 4. Run `npm test` — verify all tests pass
 5. Run `npm run build` — produce the distributable
 
+## Migration
+
+Upgrading from `0.6.x` to `0.7.0` includes breaking positional path-parameter order fixes across 13 nested endpoints. See [MIGRATION.md](./MIGRATION.md) for the complete before/after table and examples.
+
 ## Releasing
 
 After your PR is merged to `main`:

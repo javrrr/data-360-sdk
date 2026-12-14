@@ -57,9 +57,10 @@ export class DataModelObjectsService extends DataModelObjectsServiceBase {
    *
    * Async snapshot quirk (verified live on API v68.0): HTTP 200 returns the
    * **pre-patch** DMO snapshot (previous label and without newly added fields)
-   * while persistence completes asynchronously a few seconds later. Callers
-   * verifying that a label or field mutation persisted should re-read via
-   * `get(dataModelObjectName)` rather than inspecting the PATCH response body.
+   * while persistence completes asynchronously a few seconds later. Because an
+   * immediate single `get()` may still observe stale state, callers verifying
+   * that a label or field mutation persisted should use bounded polling on
+   * `get(dataModelObjectName)` until the expected change is visible.
    */
   override async patch(
     dataModelObjectName: string,

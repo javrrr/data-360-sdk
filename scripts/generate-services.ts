@@ -281,7 +281,7 @@ interface ParsedOperation {
   responseCode: string;
 }
 
-function parseOperation(
+export function parseOperation(
   method: HttpMethod,
   specPath: string,
   op: SpecOperation,
@@ -293,10 +293,13 @@ function parseOperation(
 
   // Ensure all path params from the URL template are included in left-to-right
   // URL order, even if the spec omits parent path params at a nested level.
-  // Previously concatenating [...declaredPathParams, ...missing] inverted
-  // (child, parent) parameter order on 13 nested endpoints.
+  // Building the map in [...pathLevelParams, ...op.parameters] order ensures
+  // operation-level declarations override path-level ones for the same name.
   const urlParamNames = [...specPath.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
-  const declaredByName = new Map(declaredPathParams.map((p) => [p.name, p]));
+  const declaredByName = new Map<string, SpecParam>();
+  for (const p of declaredPathParams) {
+    declaredByName.set(p.name, p);
+  }
   const pathParams: SpecParam[] = urlParamNames.map(
     (name) =>
       declaredByName.get(name) ?? {
@@ -307,8 +310,8 @@ function parseOperation(
       },
   );
   const urlNameSet = new Set(urlParamNames);
-  for (const p of declaredPathParams) {
-    if (!urlNameSet.has(p.name)) pathParams.push(p);
+  for (const [name, p] of declaredByName) {
+    if (!urlNameSet.has(name)) pathParams.push(p);
   }
   const queryParams = allQueryParams.filter((p) => !PAGINATION_PARAMS.has(p.name));
   const paginationQueryParams = allQueryParams.filter((p) => PAGINATION_PARAMS.has(p.name));
@@ -1206,7 +1209,13 @@ async function main() {
   );
 }
 
-main().catch((err) => {
-  console.error("Service generation failed:", err);
-  process.exit(1);
-});
+const isEntryPoint =
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isEntryPoint) {
+  main().catch((err) => {
+    console.error("Service generation failed:", err);
+    process.exit(1);
+  });
+}
